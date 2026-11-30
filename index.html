@@ -53,6 +53,28 @@
   </main>
 
   <script>
+    <script>
+
+    // ==========================================
+    // LINK GOOGLE APPS SCRIPT
+    // ==========================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxljdX2hAe5IbouHSMNo1AeWvCGzs26hPvUt7CZxTOp3HaC0Fo3fsGQUJ0ErXDW38Wz/exec";
+
+    // ==========================================
+    // DAFTARKAN SERVICE WORKER
+    // ==========================================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          await navigator.serviceWorker.register("./sw.js");
+          document.getElementById("status").textContent =
+            "Service worker aktif. Aplikasi siap digunakan.";
+        } catch (error) {
+          document.getElementById("status").textContent =
+            "Service worker gagal didaftarkan: " + error.message;
+        }
+      });
+    }
     // Daftarkan service worker agar aplikasi dapat menyimpan file dasar untuk offline.
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", async () => {
