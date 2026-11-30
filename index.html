@@ -3,12 +3,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <meta name="theme-color" content="#123b5d">
-  <meta name="description" content="Data Sales Furnifan Mebel Surabaya">
+  <meta name="description" content="Aplikasi Data Sales Furnifan Mebel Surabaya">
 
-  <title></title>
+  <title>Furnifan-Sales</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png" type="image/png">
@@ -23,162 +23,183 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      font-family: Arial, sans-serif;
-      background: #f2f5f8;
       overflow: hidden;
+      background: #ffffff;
+      font-family: Arial, sans-serif;
     }
 
-    header {
-      height: 55px;
-      background: #123b5d;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 15px;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-    }
-
-    header button {
-      border: none;
-      background: #e5a100;
-      color: #14212b;
-      padding: 9px 14px;
-      border-radius: 7px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
+    /* APLIKASI FULL SCREEN */
     #appFrame {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: calc(100% - 55px);
+      height: 100%;
+      height: 100dvh;
       border: none;
       display: block;
       background: white;
     }
 
-    #loading {
+    /* TOMBOL INSTALL DI POJOK KIRI BAWAH */
+    #installButton {
       position: fixed;
-      top: 55px;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      z-index: 99999;
+
+      left: 15px;
+      bottom: calc(15px + env(safe-area-inset-bottom));
+
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
-      background: #f2f5f8;
-      z-index: 2;
-      text-align: center;
-      padding: 20px;
-    }
+      gap: 8px;
 
-    #loading p {
-      color: #52616e;
-      line-height: 1.5;
-    }
-
-    #loading button {
-      border: none;
-      background: #123b5d;
-      color: white;
       padding: 12px 18px;
-      border-radius: 8px;
-      cursor: pointer;
+      border: none;
+      border-radius: 30px;
+
+      background: #123b5d;
+      color: #ffffff;
+
+      font-size: 13px;
       font-weight: bold;
+      letter-spacing: .4px;
+
+      box-shadow: 0 4px 15px rgba(0,0,0,.25);
+
+      cursor: pointer;
+      transition: .2s;
     }
 
-    .hidden {
-      display: none !important;
+    #installButton:hover {
+      background: #1c527d;
+      transform: translateY(-2px);
+    }
+
+    #installButton:active {
+      transform: scale(.96);
+    }
+
+    #installButton svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    /* LOADING */
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+
+      background: #ffffff;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      font-size: 15px;
+      color: #123b5d;
+    }
+
+    .loader {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #e0e8ef;
+      border-top: 4px solid #123b5d;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading.hidden {
+      display: none;
     }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <h1>Furnifan Sales</h1>
-
-    <button id="installButton" hidden>
-      Install Aplikasi
-    </button>
-  </header>
-
-  <div id="loading">
-    <h2>Memuat Furnifan Sales</h2>
-    <p>
-      Mohon tunggu, aplikasi sedang dibuka...
-    </p>
-
-    <button id="openAppButton">
-      Buka Aplikasi Langsung
-    </button>
-  </div>
-
+  <!-- APLIKASI GOOGLE APPS SCRIPT -->
   <iframe
     id="appFrame"
-    title="Aplikasi Furnifan Sales"
-    allow="geolocation; camera; microphone"
-    referrerpolicy="strict-origin-when-cross-origin">
+    title="Furnifan-Sales"
+    allow="geolocation; camera; microphone">
   </iframe>
 
+  <!-- LOADING -->
+  <div id="loading">
+    <div class="loader"></div>
+    <strong>Membuka Aplikasi Data Sales Furnifan Mebel Surabaya...</strong>
+    <p>Mohon tunggu sebentar.</p>
+  </div>
+
+  <!-- TOMBOL INSTALL -->
+  <button id="installButton" type="button">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+    </svg>
+
+    INSTALL APLIKASI
+
+  </button>
+
   <script>
-    // ==========================================
+
+    // =========================================
     // LINK GOOGLE APPS SCRIPT
-    // ==========================================
+    // =========================================
 
     const SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbxljdX2hAe5IbouHSMNo1AeWvCGzs26hPvUt7CZxTOp3HaC0Fo3fsGQUJ0ErXDW38Wz/exec";
+      "TEMPEL_LINK_APPS_SCRIPT_ANDA_DI_SINI";
 
 
-    // ==========================================
-    // MEMBUKA APLIKASI APPS SCRIPT
-    // ==========================================
+    // =========================================
+    // MEMBUKA APLIKASI
+    // =========================================
 
     const appFrame = document.getElementById("appFrame");
     const loading = document.getElementById("loading");
-    const openAppButton = document.getElementById("openAppButton");
 
-    function bukaAplikasi() {
-      appFrame.src = SCRIPT_URL;
-
-      openAppButton.onclick = function() {
-        window.open(SCRIPT_URL, "_blank");
-      };
-    }
+    appFrame.src = SCRIPT_URL;
 
     appFrame.addEventListener("load", function() {
       loading.classList.add("hidden");
     });
 
-    bukaAplikasi();
 
-
-    // ==========================================
+    // =========================================
     // SERVICE WORKER
-    // ==========================================
+    // =========================================
 
     if ("serviceWorker" in navigator) {
+
       window.addEventListener("load", async function() {
+
         try {
           await navigator.serviceWorker.register("./sw.js");
-          console.log("Service Worker aktif");
+          console.log("Service Worker berhasil dijalankan");
+
         } catch (error) {
-          console.error("Service Worker gagal:", error);
+          console.error("Service Worker error:", error);
         }
+
       });
+
     }
 
 
-    // ==========================================
-    // TOMBOL INSTALL PWA
-    // ==========================================
+    // =========================================
+    // INSTALL APLIKASI
+    // =========================================
 
-    let installPrompt = null;
+    let deferredPrompt = null;
 
     const installButton =
       document.getElementById("installButton");
@@ -186,26 +207,53 @@
     window.addEventListener(
       "beforeinstallprompt",
       function(event) {
+
         event.preventDefault();
 
-        installPrompt = event;
-        installButton.hidden = false;
+        deferredPrompt = event;
+
+        installButton.style.display = "flex";
+
       }
     );
 
+
     installButton.addEventListener("click", async function() {
-      if (!installPrompt) return;
 
-      installPrompt.prompt();
+      if (deferredPrompt) {
 
-      await installPrompt.userChoice;
+        deferredPrompt.prompt();
 
-      installPrompt = null;
-      installButton.hidden = true;
+        const result = await deferredPrompt.userChoice;
+
+        if (result.outcome === "accepted") {
+          installButton.style.display = "none";
+        }
+
+        deferredPrompt = null;
+
+      } else {
+
+        alert(
+          "Untuk menginstal aplikasi:\n\n" +
+          "1. Buka menu browser Chrome atau Edge.\n" +
+          "2. Pilih Install App atau Instal Aplikasi.\n" +
+          "3. Ikuti petunjuk instalasi."
+        );
+
+      }
+
     });
 
+
+    // =========================================
+    // SETELAH BERHASIL DIINSTALL
+    // =========================================
+
     window.addEventListener("appinstalled", function() {
-      installButton.hidden = true;
+
+      installButton.style.display = "none";
+
     });
 
   </script>
