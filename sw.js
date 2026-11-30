@@ -1,4 +1,4 @@
-const CACHE_NAME = "aplikasi-saya-cache-v1";
+const CACHE_NAME = "Furnifan-Sales-cache-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
