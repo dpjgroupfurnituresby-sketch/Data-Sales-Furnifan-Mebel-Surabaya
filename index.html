@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b5d">
+  <meta name="description" content="Aplikasi web yang dapat dipasang sebagai aplikasi di perangkat.">
+  <title>Aplikasi Saya</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, sans-serif; color: #17212b;
+      background: #f2f5f8; min-height: 100vh;
+    }
+    header {
+      background: #123b5d; color: white; padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    main { max-width: 900px; margin: 28px auto; padding: 0 16px; }
+    .panel {
+      background: white; border-radius: 14px; padding: 24px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.07);
+    }
+    p { line-height: 1.6; }
+    button {
+      border: 0; border-radius: 9px; padding: 12px 18px;
+      background: #e5a100; color: #14212b; font-weight: bold;
+      cursor: pointer; font-size: 15px;
+    }
+    button[hidden] { display: none; }
+    .note { color: #52616e; font-size: 14px; }
+    #status { margin-top: 12px; font-size: 14px; color: #52616e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Aplikasi Saya</h1>
+    <button id="installButton" hidden>Install Aplikasi</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Selamat datang</h2>
+      <p>Ini adalah halaman awal aplikasi web yang sudah disiapkan agar dapat dipasang
+        di perangkat melalui browser yang mendukung PWA.</p>
+      <p class="note">Ganti isi bagian ini dengan halaman aplikasi Anda. Jika sudah memiliki
+        aplikasi, pertahankan kode aplikasi yang ada dan tambahkan konfigurasi PWA.</p>
+      <div id="status">Memeriksa dukungan instalasi…</div>
+    </section>
+  </main>
+
+  <script>
+    // Daftarkan service worker agar aplikasi dapat menyimpan file dasar untuk offline.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          await navigator.serviceWorker.register("./sw.js");
+          document.getElementById("status").textContent =
+            "Service worker aktif. Aplikasi siap digunakan.";
+        } catch (error) {
+          document.getElementById("status").textContent =
+            "Service worker gagal didaftarkan: " + error.message;
+        }
+      });
+    }
+
+    // Tombol install muncul ketika browser menyediakan prompt instalasi.
+    let installPrompt = null;
+    const installButton = document.getElementById("installButton");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+      document.getElementById("status").textContent =
+        "Aplikasi dapat dipasang pada perangkat ini.";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      document.getElementById("status").textContent = "Aplikasi berhasil dipasang.";
+    });
+  </script>
+</body>
+</html>
