@@ -1,13 +1,14 @@
+
 {
   "id": "./",
-  "name": "Aplikasi Saya",
-  "short_name": "Aplikasi",
-  "description": "Aplikasi web yang dapat dipasang di perangkat.",
+  "name": "Furnifan_Sales",
+  "short_name": "Furnifan-Sales",
+  "description": "Aplikasi Data Sales Furnifan Mebel Surabaya",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f2f5f8",
+  "orientation": "any",
+  "background_color": "#ffffff",
   "theme_color": "#123b5d",
   "icons": [
     {
