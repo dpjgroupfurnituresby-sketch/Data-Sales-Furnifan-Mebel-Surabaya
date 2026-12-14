@@ -41,49 +41,53 @@
       background: white;
     }
 
-    /* TOMBOL INSTALL DI POJOK KIRI BAWAH */
+    /* TOMBOL INSTALL BULAT */
     #installButton {
       position: fixed;
       z-index: 99999;
 
-      left: 15px;
-      bottom: calc(15px + env(safe-area-inset-bottom));
+      left: 20px;
+      bottom: calc(25px + env(safe-area-inset-bottom));
+
+      width: 56px;
+      height: 56px;
 
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
 
-      padding: 12px 18px;
-      border: none;
-      border-radius: 30px;
+      padding: 0;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 50%;
 
-      background: #123b5d;
+      background: #123bdb;
       color: #ffffff;
 
-      font-size: 13px;
-      font-weight: bold;
-      letter-spacing: .4px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.30);
 
-      box-shadow: 0 4px 15px rgba(0,0,0,.25);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
 
-      cursor: pointer;
-      transition: .2s;
+      transition: box-shadow .2s, transform .2s;
     }
 
     #installButton:hover {
-      background: #1c527d;
-      transform: translateY(-2px);
+      background: #2455ef;
+      box-shadow: 0 6px 20px rgba(0,0,0,.35);
     }
 
     #installButton:active {
-      transform: scale(.96);
+      cursor: grabbing;
+      transform: scale(.94);
     }
 
     #installButton svg {
-      width: 19px;
-      height: 19px;
-      fill: currentColor;
+      width: 27px;
+      height: 27px;
+      fill: #ffffff;
+      pointer-events: none;
     }
 
     /* LOADING */
@@ -101,6 +105,8 @@
 
       font-size: 15px;
       color: #123b5d;
+      text-align: center;
+      padding: 20px;
     }
 
     .loader {
@@ -114,12 +120,15 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     #loading.hidden {
       display: none;
     }
+
   </style>
 </head>
 
@@ -132,23 +141,32 @@
     allow="geolocation; camera; microphone">
   </iframe>
 
+
   <!-- LOADING -->
   <div id="loading">
     <div class="loader"></div>
-    <strong>Membuka Aplikasi Data Sales Furnifan Mebel Surabaya...</strong>
+
+    <strong>
+      Membuka Aplikasi Data Sales Furnifan Mebel Surabaya...
+    </strong>
+
     <p>Mohon tunggu sebentar.</p>
   </div>
 
-  <!-- TOMBOL INSTALL -->
-  <button id="installButton" type="button">
+
+  <!-- TOMBOL INSTALL BULAT -->
+  <button
+    id="installButton"
+    type="button"
+    aria-label="Install Aplikasi"
+    title="Install Aplikasi">
 
     <svg viewBox="0 0 24 24">
       <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
     </svg>
 
-    INSTALL APLIKASI
-
   </button>
+
 
   <script>
 
@@ -157,7 +175,7 @@
     // =========================================
 
     const SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbwwfX9qBQWCsvmd9eSCmNDxCwfgjguPQ_BUmwePp32GvhBsaBsOUvup3k6i7G99amSt/exec";
+      "https://script.google.com/macros/s/AKfycbzfvqh0_nSVWkMO6AHS-t-OH-wwua0SVO5kXl9f3W3uRS0yZKtee8gWXBrj34K-T5I4/exec";
 
 
     // =========================================
@@ -183,11 +201,15 @@
       window.addEventListener("load", async function() {
 
         try {
+
           await navigator.serviceWorker.register("./sw.js");
+
           console.log("Service Worker berhasil dijalankan");
 
         } catch (error) {
+
           console.error("Service Worker error:", error);
+
         }
 
       });
@@ -204,6 +226,8 @@
     const installButton =
       document.getElementById("installButton");
 
+
+    // Menangkap event instalasi PWA
     window.addEventListener(
       "beforeinstallprompt",
       function(event) {
@@ -218,41 +242,183 @@
     );
 
 
-    installButton.addEventListener("click", async function() {
+    // =========================================
+    // TOMBOL INSTALL BISA DIPINDAH
+    // =========================================
 
-      if (deferredPrompt) {
+    let isDragging = false;
+    let moved = false;
 
-        deferredPrompt.prompt();
+    let startX = 0;
+    let startY = 0;
 
-        const result = await deferredPrompt.userChoice;
+    let initialX = 0;
+    let initialY = 0;
 
-        if (result.outcome === "accepted") {
-          installButton.style.display = "none";
-        }
+    installButton.addEventListener(
+      "pointerdown",
+      function(e) {
 
-        deferredPrompt = null;
+        isDragging = true;
+        moved = false;
 
-      } else {
+        const rect = installButton.getBoundingClientRect();
 
-        alert(
-          "Untuk menginstal aplikasi:\n\n" +
-          "1. Buka menu browser Chrome atau Edge.\n" +
-          "2. Pilih Install App atau Instal Aplikasi.\n" +
-          "3. Ikuti petunjuk instalasi."
-        );
+        startX = e.clientX;
+        startY = e.clientY;
+
+        initialX = rect.left;
+        initialY = rect.top;
+
+        installButton.setPointerCapture(e.pointerId);
 
       }
+    );
 
-    });
+
+    installButton.addEventListener(
+      "pointermove",
+      function(e) {
+
+        if (!isDragging) return;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          moved = true;
+        }
+
+        if (!moved) return;
+
+        const maxX =
+          window.innerWidth - installButton.offsetWidth;
+
+        const maxY =
+          window.innerHeight - installButton.offsetHeight;
+
+        const newX = Math.max(
+          0,
+          Math.min(maxX, initialX + dx)
+        );
+
+        const newY = Math.max(
+          0,
+          Math.min(maxY, initialY + dy)
+        );
+
+        installButton.style.left = newX + "px";
+        installButton.style.top = newY + "px";
+        installButton.style.bottom = "auto";
+
+      }
+    );
+
+
+    installButton.addEventListener(
+      "pointerup",
+      function() {
+
+        isDragging = false;
+
+      }
+    );
+
+
+    installButton.addEventListener(
+      "pointercancel",
+      function() {
+
+        isDragging = false;
+
+      }
+    );
+
+
+    // =========================================
+    // PROSES INSTALL APLIKASI
+    // =========================================
+
+    installButton.addEventListener(
+      "click",
+      async function(e) {
+
+        // Jika tombol baru saja digeser,
+        // jangan jalankan proses instalasi.
+
+        if (moved) {
+
+          moved = false;
+
+          e.preventDefault();
+          return;
+
+        }
+
+        if (deferredPrompt) {
+
+          deferredPrompt.prompt();
+
+          const result = await deferredPrompt.userChoice;
+
+          if (result.outcome === "accepted") {
+
+            installButton.style.display = "none";
+
+          }
+
+          deferredPrompt = null;
+
+        } else {
+
+          alert(
+            "Untuk menginstal aplikasi:\n\n" +
+            "1. Buka menu browser Chrome atau Edge.\n" +
+            "2. Pilih Install App atau Instal Aplikasi.\n" +
+            "3. Ikuti petunjuk instalasi."
+          );
+
+        }
+
+      }
+    );
 
 
     // =========================================
     // SETELAH BERHASIL DIINSTALL
     // =========================================
 
-    window.addEventListener("appinstalled", function() {
+    window.addEventListener(
+      "appinstalled",
+      function() {
 
-      installButton.style.display = "none";
+        installButton.style.display = "none";
+
+      }
+    );
+
+
+    // =========================================
+    // MENYESUAIKAN POSISI SAAT LAYAR BERUBAH
+    // =========================================
+
+    window.addEventListener("resize", function() {
+
+      if (!installButton.style.top) return;
+
+      const rect = installButton.getBoundingClientRect();
+
+      const maxX =
+        window.innerWidth - installButton.offsetWidth;
+
+      const maxY =
+        window.innerHeight - installButton.offsetHeight;
+
+      installButton.style.left =
+        Math.max(0, Math.min(maxX, rect.left)) + "px";
+
+      installButton.style.top =
+        Math.max(0, Math.min(maxY, rect.top)) + "px";
 
     });
 
